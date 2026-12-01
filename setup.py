@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from wheel.bdist_wheel import bdist_wheel
 
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
@@ -51,6 +52,15 @@ DEFAULT_CACHE_FILE = Path(tempfile.gettempdir()
 BUILD_CACHE = os.environ.get("PYTHON_HTSCODECS_CACHE")
 BUILD_CACHE_FILE = Path(os.environ.get("PYTHON_HTSCODECS_CACHE_FILE",
                                        DEFAULT_CACHE_FILE))
+
+
+class bdist_wheel_abi3(bdist_wheel):
+    def get_tag(self):
+        python, abi, plat = super().get_tag()
+
+        if python.startswith("cp"):
+            return "cp311", "abi3", plat
+        return python, abi, plat
 
 
 class BuildHtsCodecsExt(build_ext):
@@ -123,8 +133,15 @@ def build_htscodecs():
 
 
 setup(
-    cmdclass={"build_ext": BuildHtsCodecsExt},
+    cmdclass={
+        "build_ext": BuildHtsCodecsExt,
+        "bdist_wheel": bdist_wheel_abi3
+    },
     ext_modules=[
-        Extension("htscodecs._htscodecs", ["src/htscodecs/_htscodecsmodule.c"]),
+        Extension(
+            "htscodecs._htscodecs",
+            ["src/htscodecs/_htscodecsmodule.c"],
+            py_limited_api=True,
+        ),
     ]
 )
