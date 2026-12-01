@@ -33,10 +33,12 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from wheel.bdist_wheel import bdist_wheel
 
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
+
+from wheel.bdist_wheel import bdist_wheel
+
 
 HTSCODECS_SOURCE = os.path.join("src", "htscodecs", "htscodecs")
 
@@ -118,12 +120,20 @@ def build_htscodecs():
     run_args = dict(cwd=build_dir, env=build_env)
     if sys.platform == "darwin":
         subprocess.run(["autoreconf", "-i", build_dir])
-        subprocess.run([os.path.join(build_dir, "configure"), "--with-pic", "--disable-shared"], **run_args)
+        subprocess.run(
+            [os.path.join(build_dir, "configure"),
+             "--with-pic",
+             "--disable-shared"],
+            **run_args
+        )
         make_program = "gmake" if shutil.which("gmake") else "make"
         subprocess.run([make_program], **run_args)
     elif sys.platform == "linux":
         subprocess.run(["autoreconf", "-i", build_dir])
-        subprocess.run([os.path.join(build_dir, "configure"), "--with-pic", "--disable-shared"], **run_args)
+        subprocess.run(
+            [os.path.join(build_dir, "configure"),
+             "--with-pic",
+             "--disable-shared"], **run_args)
         subprocess.run(["make", "-j", str(cpu_count)], **run_args)
     else:
         raise NotImplementedError(f"Unsupported platform: {sys.platform}")
