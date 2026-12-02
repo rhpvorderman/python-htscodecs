@@ -51,7 +51,6 @@ from ._htscodecs import (
     tok3_decode_names_block,
     tok3_encode_names_block,
 )
-
 from ._version import __version__, __version_tuple__
 
 __all__ = [
