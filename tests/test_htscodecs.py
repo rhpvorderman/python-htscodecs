@@ -25,3 +25,36 @@
 # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
+
+from pathlib import Path
+
+from htscodecs import (
+    arith_uncompress
+)
+
+import pytest
+
+TEST_DATA = Path(__file__).parent / "dat"
+TEST_NAMES = Path(__file__).parent / "names"
+
+
+def _arith_compressed_data_pairs():
+    result_files = [path
+                    for path in TEST_DATA.iterdir()
+                    if path.is_file()
+                    ]
+    compressed_dir = TEST_DATA / "arith"
+    compressed_files = list(compressed_dir.iterdir())
+    for result_file in result_files:
+        basename = result_file.name
+        for compressed_file in compressed_files:
+            if compressed_file.stem == basename:
+                yield (compressed_file, result_file)
+
+
+@pytest.mark.parametrize(["compressed_file", "result_file"],
+                         list(_arith_compressed_data_pairs()))
+def test_arith_uncompress(compressed_file: Path, result_file: Path):
+    compressed = compressed_file.read_bytes()
+    result = result_file.read_bytes()
+    assert arith_uncompress(compressed) == result

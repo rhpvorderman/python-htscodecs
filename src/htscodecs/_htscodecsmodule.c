@@ -286,8 +286,8 @@ PyDoc_STRVAR(arith_uncompress__doc__,
 static PyObject *
 py_arith_uncompress(PyObject *module, PyObject *data_obj)
 {
-   Py_buffer data = {NULL, NULL}; 
-   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE | PyBUF_READ);
+   Py_buffer data;
+   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE);
    if (ret == -1) {
       return NULL;
    }
