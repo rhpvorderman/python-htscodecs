@@ -31,6 +31,8 @@ from pathlib import Path
 from htscodecs import (
     arith_compress,
     arith_uncompress,
+    tok3_decode_names,
+    tok3_encode_names,
 )
 
 import pytest
@@ -40,6 +42,8 @@ TEST_NAMES = Path(__file__).parent / "names"
 
 
 TEST_DATA_FILES = [path for path in TEST_DATA.iterdir()
+                   if path.is_file()]
+TEST_NAME_FILES = [path for path in TEST_NAMES.iterdir()
                    if path.is_file()]
 
 
@@ -66,3 +70,11 @@ def test_arith(
                                 pack=pack,
                                 )
     assert arith_uncompress(compressed) == data
+
+
+@pytest.mark.parametrize("test_name_file", TEST_NAME_FILES)
+def test_tok3(test_name_file: Path):
+    names = test_name_file.read_text().splitlines()
+    compressed = tok3_encode_names(names)
+    decoded_names = tok3_decode_names(compressed)
+    assert names == decoded_names

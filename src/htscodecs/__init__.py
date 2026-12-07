@@ -158,5 +158,5 @@ def tok3_encode_names(
 
 def tok3_decode_names(encoded_names: bytes) -> list[str]:
     name_block: str = tok3_decode_names_block(encoded_names)
-    name_block.rstrip("\x00")
+    name_block = name_block.rstrip("\x00")
     return name_block.split("\x00")
