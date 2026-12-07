@@ -121,3 +121,10 @@ def test_tok3(test_name_file: Path):
     compressed = tok3_encode_names(names)
     decoded_names = tok3_decode_names(compressed)
     assert names == decoded_names
+
+
+def test_rans_wrong_order():
+    data = b"I did not order the fly in this soup."
+    # https://www.youtube.com/watch?v=1C8nl8eBoq0
+    with pytest.raises(ValueError):
+        rans_compress_4x8(data, 2)
