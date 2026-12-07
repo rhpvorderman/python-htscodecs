@@ -32,7 +32,9 @@ from htscodecs import (
     arith_compress,
     arith_uncompress,
     rans_compress_4x16,
+    rans_compress_4x8,
     rans_uncompress_4x16,
+    rans_uncompress_4x8,
     tok3_decode_names,
     tok3_encode_names,
 )
@@ -81,8 +83,10 @@ def test_arith(
 @pytest.mark.parametrize("pack", (True, False))
 @pytest.mark.parametrize("no_size", (True, False))
 @pytest.mark.parametrize("x32", (True, False))
+@pytest.mark.parametrize("order", (0, 1))
 def test_rans4x16(
         test_data_file: Path,
+        order: int,
         stripe: int,
         no_size: bool,
         cat: bool,
@@ -92,6 +96,7 @@ def test_rans4x16(
 ):
     data = test_data_file.read_bytes()
     compressed = rans_compress_4x16(data,
+                                    order=order,
                                     stripe=stripe,
                                     no_size=no_size,
                                     cat=cat,
@@ -100,6 +105,14 @@ def test_rans4x16(
                                     x32=x32,
                                     )
     assert rans_uncompress_4x16(compressed) == data
+
+
+@pytest.mark.parametrize("test_data_file", TEST_DATA_FILES)
+@pytest.mark.parametrize("order", (0, 1))
+def test_rans_4x8(test_data_file: Path, order: int):
+    data = test_data_file.read_bytes()
+    compressed = rans_compress_4x8(data, order)
+    assert rans_uncompress_4x8(compressed) == data
 
 
 @pytest.mark.parametrize("test_name_file", TEST_NAME_FILES)

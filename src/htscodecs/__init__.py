@@ -89,6 +89,7 @@ def _add_to_flags(current_flags: int, flag_constant: int, boolean: bool):
 
 
 def rans_4x16_flags(
+        order: int = DEFAULT_ORDER,
         x32: bool = bool(DEFAULT_FLAGS & RANS_FLAG_X32),
         stripe: int = DEFAULT_FLAGS >> 8,
         no_size: bool = bool(DEFAULT_FLAGS & RANS_FLAG_NOSZ),
@@ -96,7 +97,10 @@ def rans_4x16_flags(
         rle: bool = bool(DEFAULT_FLAGS & RANS_FLAG_RLE),
         pack: bool = bool(DEFAULT_FLAGS & RANS_FLAG_PACK),
 ) -> int:
+    if order not in (0, 1):
+        raise ValueError("order must be 0 or 1")
     flags = DEFAULT_FLAGS
+    flags |= order
     if stripe:
         flags |= RANS_FLAG_STRIPE
         flags |= (stripe << 8)
@@ -110,6 +114,7 @@ def rans_4x16_flags(
 
 def rans_compress_4x16(
         data: bytes, /,
+        order: int = DEFAULT_ORDER,
         x32: bool = bool(DEFAULT_FLAGS & RANS_FLAG_X32),
         stripe: int = DEFAULT_FLAGS >> 8,
         no_size: bool = bool(DEFAULT_FLAGS & RANS_FLAG_NOSZ),
@@ -118,6 +123,7 @@ def rans_compress_4x16(
         pack: bool = bool(DEFAULT_FLAGS & RANS_FLAG_PACK),
 ) -> bytes:
     flags = rans_4x16_flags(
+        order=order,
         x32=x32,
         stripe=stripe,
         no_size=no_size,
