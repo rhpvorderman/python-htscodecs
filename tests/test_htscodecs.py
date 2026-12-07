@@ -31,6 +31,8 @@ from pathlib import Path
 from htscodecs import (
     arith_compress,
     arith_uncompress,
+    rans_compress_4x16,
+    rans_uncompress_4x16,
     tok3_decode_names,
     tok3_encode_names,
 )
@@ -70,6 +72,34 @@ def test_arith(
                                 pack=pack,
                                 )
     assert arith_uncompress(compressed) == data
+
+
+@pytest.mark.parametrize("test_data_file", TEST_DATA_FILES)
+@pytest.mark.parametrize("stripe", range(16))
+@pytest.mark.parametrize("cat", (True, False))
+@pytest.mark.parametrize("rle", (True, False))
+@pytest.mark.parametrize("pack", (True, False))
+@pytest.mark.parametrize("no_size", (True, False))
+@pytest.mark.parametrize("x32", (True, False))
+def test_rans4x16(
+        test_data_file: Path,
+        stripe: int,
+        no_size: bool,
+        cat: bool,
+        rle: bool,
+        pack: bool,
+        x32: bool,
+):
+    data = test_data_file.read_bytes()
+    compressed = rans_compress_4x16(data,
+                                    stripe=stripe,
+                                    no_size=no_size,
+                                    cat=cat,
+                                    rle=rle,
+                                    pack=pack,
+                                    x32=x32,
+                                    )
+    assert rans_uncompress_4x16(compressed) == data
 
 
 @pytest.mark.parametrize("test_name_file", TEST_NAME_FILES)

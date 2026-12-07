@@ -130,7 +130,7 @@ static PyObject *
 rans_uncompress_4x8(PyObject *module, PyObject *data_obj)
 {
    Py_buffer data = {NULL, NULL}; 
-   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE | PyBUF_READ);
+   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE);
    if (ret == -1) {
       return NULL;
    }
@@ -208,7 +208,7 @@ static PyObject *
 py_rans_uncompress_4x16(PyObject *module, PyObject *data_obj)
 {
    Py_buffer data = {NULL, NULL}; 
-   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE | PyBUF_READ);
+   int ret = PyObject_GetBuffer(data_obj, &data, PyBUF_SIMPLE);
    if (ret == -1) {
       return NULL;
    }
