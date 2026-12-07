@@ -29,7 +29,8 @@
 from pathlib import Path
 
 from htscodecs import (
-    arith_uncompress
+    arith_compress,
+    arith_uncompress,
 )
 
 import pytest
@@ -38,23 +39,30 @@ TEST_DATA = Path(__file__).parent / "dat"
 TEST_NAMES = Path(__file__).parent / "names"
 
 
-def _arith_compressed_data_pairs():
-    result_files = [path
-                    for path in TEST_DATA.iterdir()
-                    if path.is_file()
-                    ]
-    compressed_dir = TEST_DATA / "arith"
-    compressed_files = list(compressed_dir.iterdir())
-    for result_file in result_files:
-        basename = result_file.name
-        for compressed_file in compressed_files:
-            if compressed_file.stem == basename:
-                yield (compressed_file, result_file)
+TEST_DATA_FILES = [path for path in TEST_DATA.iterdir()
+                   if path.is_file()]
 
 
-@pytest.mark.parametrize(["compressed_file", "result_file"],
-                         list(_arith_compressed_data_pairs()))
-def test_arith_uncompress(compressed_file: Path, result_file: Path):
-    compressed = compressed_file.read_bytes()
-    result = result_file.read_bytes()
-    assert arith_uncompress(compressed) == result
+@pytest.mark.parametrize("test_data_file", TEST_DATA_FILES)
+@pytest.mark.parametrize("stripe", range(16))
+@pytest.mark.parametrize("cat", (True, False))
+@pytest.mark.parametrize("rle", (True, False))
+@pytest.mark.parametrize("pack", (True, False))
+@pytest.mark.parametrize("no_size", (True, False))
+def test_arith(
+        test_data_file: Path,
+        stripe: int,
+        no_size: bool,
+        cat: bool,
+        rle: bool,
+        pack: bool
+):
+    data = test_data_file.read_bytes()
+    compressed = arith_compress(data,
+                                stripe=stripe,
+                                no_size=no_size,
+                                cat=cat,
+                                rle=rle,
+                                pack=pack,
+                                )
+    assert arith_uncompress(compressed) == data
